@@ -12,7 +12,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
 ===================================================================
 --- FFmpeg.orig/libavcodec/hevc/cabac.c
 +++ FFmpeg/libavcodec/hevc/cabac.c
-@@ -909,10 +909,10 @@ static av_always_inline int significant_
+@@ -909,10 +909,10 @@ static av_always_inline int significant_coeff_group_flag_decode(HEVCLocalContext
  
      return GET_CABAC(SIGNIFICANT_COEFF_GROUP_FLAG_OFFSET + inc);
  }
@@ -25,7 +25,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
      return GET_CABAC(SIGNIFICANT_COEFF_FLAG_OFFSET + inc);
  }
  
-@@ -938,30 +938,107 @@ static av_always_inline int coeff_abs_le
+@@ -938,30 +938,107 @@ static av_always_inline int coeff_abs_level_greater2_flag_decode(HEVCLocalContex
      return GET_CABAC(COEFF_ABS_LEVEL_GREATER2_FLAG_OFFSET + inc);
  }
  
@@ -140,7 +140,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
          last_coeff_abs_level_remaining = (((1 << prefix_minus3) + 3 - 1)
                                                << rc_rice_param) + suffix;
      }
-@@ -973,6 +1050,9 @@ static av_always_inline int coeff_sign_f
+@@ -973,6 +1050,9 @@ static av_always_inline int coeff_sign_flag_decode(HEVCLocalContext *lc, uint8_t
      int i;
      int ret = 0;
  
@@ -150,7 +150,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
      for (i = 0; i < nb; i++)
          ret = (ret << 1) | get_cabac_bypass(&lc->cc);
      return ret;
-@@ -999,6 +1079,7 @@ void ff_hevc_hls_residual_coding(HEVCLoc
+@@ -999,6 +1079,7 @@ void ff_hevc_hls_residual_coding(HEVCLocalContext *lc, const HEVCPPS *pps,
      int greater1_ctx = 1;
  
      int num_last_subset;
@@ -158,7 +158,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
      int x_cg_last_sig, y_cg_last_sig;
  
      const uint8_t *scan_x_cg, *scan_y_cg, *scan_x_off, *scan_y_off;
-@@ -1022,8 +1103,6 @@ void ff_hevc_hls_residual_coding(HEVCLoc
+@@ -1022,8 +1103,6 @@ void ff_hevc_hls_residual_coding(HEVCLocalContext *lc, const HEVCPPS *pps,
      int pred_mode_intra = (c_idx == 0) ? lc->tu.intra_pred_mode :
                                           lc->tu.intra_pred_mode_c;
  
@@ -167,7 +167,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
      // Derive QP for dequant
      if (!lc->cu.cu_transquant_bypass_flag) {
          static const int qp_c[] = { 29, 30, 31, 32, 33, 33, 34, 34, 35, 35, 36, 36, 37, 37 };
-@@ -1176,6 +1255,25 @@ void ff_hevc_hls_residual_coding(HEVCLoc
+@@ -1176,6 +1255,25 @@ void ff_hevc_hls_residual_coding(HEVCLocalContext *lc, const HEVCPPS *pps,
      num_coeff++;
      num_last_subset = (num_coeff - 1) >> 4;
  
@@ -193,7 +193,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
      for (i = num_last_subset; i >= 0; i--) {
          int n, m;
          int x_cg, y_cg, x_c, y_c, pos;
-@@ -1223,18 +1321,36 @@ void ff_hevc_hls_residual_coding(HEVCLoc
+@@ -1223,18 +1321,36 @@ void ff_hevc_hls_residual_coding(HEVCLocalContext *lc, const HEVCPPS *pps,
              prev_sig += (!!significant_coeff_group_flag[x_cg][y_cg + 1] << 1);
  
          if (significant_coeff_group_flag[x_cg][y_cg] && n_end >= 0) {
@@ -237,7 +237,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
                  if (c_idx == 0) {
                      scf_offset = 40;
                  } else {
-@@ -1244,9 +1360,9 @@ void ff_hevc_hls_residual_coding(HEVCLoc
+@@ -1244,9 +1360,9 @@ void ff_hevc_hls_residual_coding(HEVCLocalContext *lc, const HEVCPPS *pps,
                  if (c_idx != 0)
                      scf_offset = 27;
                  if (log2_trafo_size == 2) {
@@ -249,7 +249,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
                      if (c_idx == 0) {
                          if ((x_cg > 0 || y_cg > 0))
                              scf_offset += 3;
-@@ -1263,15 +1379,15 @@ void ff_hevc_hls_residual_coding(HEVCLoc
+@@ -1263,15 +1379,15 @@ void ff_hevc_hls_residual_coding(HEVCLocalContext *lc, const HEVCPPS *pps,
                      }
                  }
              }
@@ -272,7 +272,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
              if (implicit_non_zero_coeff == 0) {
                  if (sps->transform_skip_context_enabled &&
                      (transform_skip_flag || lc->cu.cu_transquant_bypass_flag)) {
-@@ -1290,10 +1406,9 @@ void ff_hevc_hls_residual_coding(HEVCLoc
+@@ -1290,10 +1406,9 @@ void ff_hevc_hls_residual_coding(HEVCLocalContext *lc, const HEVCPPS *pps,
                          scf_offset = 2 + scf_offset;
                      }
                  }
@@ -286,7 +286,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
              } else {
                  significant_coeff_flag_idx[nb_significant_coeff_flag] = 0;
                  nb_significant_coeff_flag++;
-@@ -1313,6 +1428,7 @@ void ff_hevc_hls_residual_coding(HEVCLoc
+@@ -1313,6 +1428,7 @@ void ff_hevc_hls_residual_coding(HEVCLocalContext *lc, const HEVCPPS *pps,
              int sum_abs = 0;
              int sign_hidden;
              int sb_type;
@@ -294,7 +294,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
  
  
              // initialize first elem of coeff_bas_level_greater1_flag
-@@ -1331,18 +1447,16 @@ void ff_hevc_hls_residual_coding(HEVCLoc
+@@ -1331,18 +1447,16 @@ void ff_hevc_hls_residual_coding(HEVCLocalContext *lc, const HEVCPPS *pps,
              greater1_ctx = 1;
              last_nz_pos_in_cg = significant_coeff_flag_idx[0];
  
@@ -321,7 +321,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
              first_nz_pos_in_cg = significant_coeff_flag_idx[n_end - 1];
  
              if (lc->cu.cu_transquant_bypass_flag ||
-@@ -1364,6 +1478,8 @@ void ff_hevc_hls_residual_coding(HEVCLoc
+@@ -1364,6 +1478,8 @@ void ff_hevc_hls_residual_coding(HEVCLocalContext *lc, const HEVCPPS *pps,
              }
  
              for (m = 0; m < n_end; m++) {
@@ -330,7 +330,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
                  n = significant_coeff_flag_idx[m];
                  GET_COORD(offset, n);
                  if (m < 8) {
-@@ -1405,8 +1521,9 @@ void ff_hevc_hls_residual_coding(HEVCLoc
+@@ -1405,8 +1521,9 @@ void ff_hevc_hls_residual_coding(HEVCLocalContext *lc, const HEVCPPS *pps,
                      if (n == first_nz_pos_in_cg && (sum_abs&1))
                          trans_coeff_level = -trans_coeff_level;
                  }
@@ -342,7 +342,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
                  coeff_sign_flag <<= 1;
                  if(!lc->cu.cu_transquant_bypass_flag) {
                      if (sps->scaling_list_enabled && !(transform_skip_flag && log2_trafo_size > 2)) {
-@@ -1423,13 +1540,7 @@ void ff_hevc_hls_residual_coding(HEVCLoc
+@@ -1423,13 +1540,7 @@ void ff_hevc_hls_residual_coding(HEVCLocalContext *lc, const HEVCPPS *pps,
                          }
                      }
                      trans_coeff_level = (trans_coeff_level * (int64_t)scale * (int64_t)scale_m + add) >> shift;
@@ -357,7 +357,7 @@ Index: FFmpeg/libavcodec/hevc/cabac.c
                  }
                  coeffs[y_c * trafo_size + x_c] = trans_coeff_level;
              }
-@@ -1465,19 +1576,10 @@ void ff_hevc_hls_residual_coding(HEVCLoc
+@@ -1465,19 +1576,10 @@ void ff_hevc_hls_residual_coding(HEVCLocalContext *lc, const HEVCPPS *pps,
          } else if (lc->cu.pred_mode == MODE_INTRA && c_idx == 0 && log2_trafo_size == 2) {
              s->hevcdsp.transform_4x4_luma(coeffs);
          } else {
@@ -382,60 +382,7 @@ Index: FFmpeg/libavcodec/hevc/filter.c
 ===================================================================
 --- FFmpeg.orig/libavcodec/hevc/filter.c
 +++ FFmpeg/libavcodec/hevc/filter.c
-@@ -540,14 +540,13 @@ static void deblocking_filter_CTB(const
-     if (y_end > sps->height)
-         y_end = sps->height;
- 
--    tc_offset   = cur_tc_offset;
--    beta_offset = cur_beta_offset;
--
-     x_end2 = x_end;
-     if (x_end2 != sps->width)
-         x_end2 -= 8;
-     for (y = y0; y < y_end; y += 8) {
-         // vertical filtering luma
-+        tc_offset   = cur_tc_offset;
-+        beta_offset = cur_beta_offset;
-         for (x = x0 ? x0 : 8; x < x_end; x += 8) {
-             const int bs0 = l->vertical_bs[(x +  y      * l->bs_width) >> 2];
-             const int bs1 = l->vertical_bs[(x + (y + 4) * l->bs_width) >> 2];
-@@ -622,8 +621,8 @@ static void deblocking_filter_CTB(const
-                         const int qp1 = (get_qPy(sps, l->qp_y_tab, x - 1, y + (4 * v)) +
-                                          get_qPy(sps, l->qp_y_tab, x,     y + (4 * v)) + 1) >> 1;
- 
--                        c_tc[0] = (bs0 == 2) ? chroma_tc(pps, sps, qp0, chroma, tc_offset) : 0;
--                        c_tc[1] = (bs1 == 2) ? chroma_tc(pps, sps, qp1, chroma, tc_offset) : 0;
-+                        c_tc[0] = (bs0 == 2) ? chroma_tc(pps, sps, qp0, chroma, cur_tc_offset) : 0;
-+                        c_tc[1] = (bs1 == 2) ? chroma_tc(pps, sps, qp1, chroma, cur_tc_offset) : 0;
-                         src       = &data[chroma][(y >> sps->vshift[chroma]) * linesize[chroma] + ((x >> sps->hshift[chroma]) << sps->pixel_shift)];
-                         if (pcmf) {
-                             no_p[0] = get_pcm(sps, l->is_pcm, x - 1, y);
-@@ -642,7 +641,6 @@ static void deblocking_filter_CTB(const
-                     continue;
- 
-                 // horizontal filtering chroma
--                tc_offset = x0 ? left_tc_offset : cur_tc_offset;
-                 x_end2 = x_end;
-                 if (x_end != sps->width)
-                     x_end2 = x_end - 8 * h;
-@@ -650,13 +648,14 @@ static void deblocking_filter_CTB(const
-                     const int bs0 = l->horizontal_bs[( x          + y * l->bs_width) >> 2];
-                     const int bs1 = l->horizontal_bs[((x + 4 * h) + y * l->bs_width) >> 2];
-                     if ((bs0 == 2) || (bs1 == 2)) {
-+                        const int off = x >= x0 ? cur_tc_offset : left_tc_offset;
-                         const int qp0 = bs0 == 2 ? (get_qPy(sps, l->qp_y_tab, x,           y - 1) +
-                                                     get_qPy(sps, l->qp_y_tab, x,           y)     + 1) >> 1 : 0;
-                         const int qp1 = bs1 == 2 ? (get_qPy(sps, l->qp_y_tab, x + (4 * h), y - 1) +
-                                                     get_qPy(sps, l->qp_y_tab, x + (4 * h), y)     + 1) >> 1 : 0;
- 
--                        c_tc[0]   = bs0 == 2 ? chroma_tc(pps, sps, qp0, chroma, tc_offset)     : 0;
--                        c_tc[1]   = bs1 == 2 ? chroma_tc(pps, sps, qp1, chroma, cur_tc_offset) : 0;
-+                        c_tc[0]   = bs0 == 2 ? chroma_tc(pps, sps, qp0, chroma, off) : 0;
-+                        c_tc[1]   = bs1 == 2 ? chroma_tc(pps, sps, qp1, chroma, off) : 0;
-                         src       = &data[chroma][(y >> sps->vshift[1]) * linesize[chroma] + ((x >> sps->hshift[1]) << sps->pixel_shift)];
-                         if (pcmf) {
-                             no_p[0] = get_pcm(sps, l->is_pcm, x,           y - 1);
-@@ -675,6 +674,25 @@ static void deblocking_filter_CTB(const
+@@ -674,6 +674,25 @@ static void deblocking_filter_CTB(const HEVCContext *s, const HEVCLayerContext *
      }
  }
  
@@ -461,7 +408,7 @@ Index: FFmpeg/libavcodec/hevc/filter.c
  static int boundary_strength(const HEVCContext *s, const MvField *curr, const MvField *neigh,
                               const RefPicList *neigh_refPicList)
  {
-@@ -769,6 +787,7 @@ void ff_hevc_deblocking_boundary_strengt
+@@ -768,6 +787,7 @@ void ff_hevc_deblocking_boundary_strengths(HEVCLocalContext *lc, const HEVCLayer
          const RefPicList *rpl_top = (lc->boundary_flags & BOUNDARY_UPPER_SLICE) ?
                                      ff_hevc_get_ref_list(s->cur_frame, x0, y0 - 1) :
                                      s->cur_frame->refPicList;
@@ -469,7 +416,7 @@ Index: FFmpeg/libavcodec/hevc/filter.c
          int yp_pu = (y0 - 1) >> log2_min_pu_size;
          int yq_pu =  y0      >> log2_min_pu_size;
          int yp_tu = (y0 - 1) >> log2_min_tu_size;
-@@ -786,6 +805,8 @@ void ff_hevc_deblocking_boundary_strengt
+@@ -785,6 +805,8 @@ void ff_hevc_deblocking_boundary_strengths(HEVCLocalContext *lc, const HEVCLayer
                      bs = 2;
                  else if (curr_cbf_luma || top_cbf_luma)
                      bs = 1;
@@ -478,7 +425,7 @@ Index: FFmpeg/libavcodec/hevc/filter.c
                  else
                      bs = boundary_strength(s, curr, top, rpl_top);
                  l->horizontal_bs[((x0 + i) + y0 * l->bs_width) >> 2] = bs;
-@@ -807,6 +828,7 @@ void ff_hevc_deblocking_boundary_strengt
+@@ -806,6 +828,7 @@ void ff_hevc_deblocking_boundary_strengths(HEVCLocalContext *lc, const HEVCLayer
          const RefPicList *rpl_left = (lc->boundary_flags & BOUNDARY_LEFT_SLICE) ?
                                       ff_hevc_get_ref_list(s->cur_frame, x0 - 1, y0) :
                                       s->cur_frame->refPicList;
@@ -486,7 +433,7 @@ Index: FFmpeg/libavcodec/hevc/filter.c
          int xp_pu = (x0 - 1) >> log2_min_pu_size;
          int xq_pu =  x0      >> log2_min_pu_size;
          int xp_tu = (x0 - 1) >> log2_min_tu_size;
-@@ -824,6 +846,8 @@ void ff_hevc_deblocking_boundary_strengt
+@@ -823,6 +846,8 @@ void ff_hevc_deblocking_boundary_strengths(HEVCLocalContext *lc, const HEVCLayer
                      bs = 2;
                  else if (curr_cbf_luma || left_cbf_luma)
                      bs = 1;
@@ -495,7 +442,7 @@ Index: FFmpeg/libavcodec/hevc/filter.c
                  else
                      bs = boundary_strength(s, curr, left, rpl_left);
                  l->vertical_bs[(x0 + (y0 + i) * l->bs_width) >> 2] = bs;
-@@ -833,6 +857,44 @@ void ff_hevc_deblocking_boundary_strengt
+@@ -832,6 +857,44 @@ void ff_hevc_deblocking_boundary_strengths(HEVCLocalContext *lc, const HEVCLayer
      if (log2_trafo_size > log2_min_pu_size && !is_intra) {
          const RefPicList *rpl = s->cur_frame->refPicList;
  
@@ -540,7 +487,7 @@ Index: FFmpeg/libavcodec/hevc/filter.c
          // bs for TU internal horizontal PU boundaries
          for (j = 8; j < (1 << log2_trafo_size); j += 8) {
              int yp_pu = (y0 + j - 1) >> log2_min_pu_size;
-@@ -843,7 +905,7 @@ void ff_hevc_deblocking_boundary_strengt
+@@ -842,7 +905,7 @@ void ff_hevc_deblocking_boundary_strengths(HEVCLocalContext *lc, const HEVCLayer
                  const MvField *top  = &tab_mvf[yp_pu * min_pu_width + x_pu];
                  const MvField *curr = &tab_mvf[yq_pu * min_pu_width + x_pu];
  
@@ -549,7 +496,7 @@ Index: FFmpeg/libavcodec/hevc/filter.c
                  l->horizontal_bs[((x0 + i) + (y0 + j) * l->bs_width) >> 2] = bs;
              }
          }
-@@ -858,7 +920,7 @@ void ff_hevc_deblocking_boundary_strengt
+@@ -857,7 +920,7 @@ void ff_hevc_deblocking_boundary_strengths(HEVCLocalContext *lc, const HEVCLayer
                  const MvField *left = &tab_mvf[y_pu * min_pu_width + xp_pu];
                  const MvField *curr = &tab_mvf[y_pu * min_pu_width + xq_pu];
  
@@ -558,7 +505,7 @@ Index: FFmpeg/libavcodec/hevc/filter.c
                  l->vertical_bs[((x0 + i) + (y0 + j) * l->bs_width) >> 2] = bs;
              }
          }
-@@ -890,19 +952,35 @@ void ff_hevc_hls_filter(HEVCLocalContext
+@@ -889,19 +952,35 @@ void ff_hevc_hls_filter(HEVCLocalContext *lc, const HEVCLayerContext *l,
      if (!skip)
          deblocking_filter_CTB(s, l, pps, sps, x, y);
      if (sps->sao_enabled && !skip) {
@@ -607,7 +554,7 @@ Index: FFmpeg/libavcodec/hevc/mvs.c
 ===================================================================
 --- FFmpeg.orig/libavcodec/hevc/mvs.c
 +++ FFmpeg/libavcodec/hevc/mvs.c
-@@ -488,7 +488,7 @@ void ff_hevc_luma_mv_merge_mode(HEVCLoca
+@@ -488,7 +488,7 @@ void ff_hevc_luma_mv_merge_mode(HEVCLocalContext *lc, const HEVCPPS *pps,
      const HEVCContext *const s = lc->parent;
      int singleMCLFlag = 0;
      int nCS = 1 << log2_cb_size;

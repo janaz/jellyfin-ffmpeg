@@ -2,7 +2,7 @@ Index: FFmpeg/configure
 ===================================================================
 --- FFmpeg.orig/configure
 +++ FFmpeg/configure
-@@ -4123,6 +4123,7 @@ boxblur_opencl_filter_deps="opencl gpl"
+@@ -4125,6 +4125,7 @@ boxblur_opencl_filter_deps="opencl gpl"
  bs2b_filter_deps="libbs2b"
  bwdif_cuda_filter_deps="ffnvcodec"
  bwdif_cuda_filter_deps_any="cuda_nvcc cuda_llvm"
@@ -14,7 +14,7 @@ Index: FFmpeg/libavfilter/Makefile
 ===================================================================
 --- FFmpeg.orig/libavfilter/Makefile
 +++ FFmpeg/libavfilter/Makefile
-@@ -224,6 +224,10 @@ OBJS-$(CONFIG_BOXBLUR_OPENCL_FILTER)
+@@ -224,6 +224,10 @@ OBJS-$(CONFIG_BOXBLUR_OPENCL_FILTER)         += vf_avgblur_opencl.o opencl.o \
  OBJS-$(CONFIG_BWDIF_FILTER)                  += vf_bwdif.o bwdifdsp.o yadif_common.o
  OBJS-$(CONFIG_BWDIF_CUDA_FILTER)             += vf_bwdif_cuda.o vf_bwdif_cuda.ptx.o \
                                                  yadif_common.o
@@ -316,7 +316,7 @@ Index: FFmpeg/libavfilter/metal/vf_yadif_videotoolbox.metal
 ===================================================================
 --- FFmpeg.orig/libavfilter/metal/vf_yadif_videotoolbox.metal
 +++ FFmpeg/libavfilter/metal/vf_yadif_videotoolbox.metal
-@@ -88,7 +88,7 @@ T spatial_predictor(T a, T b, T c, T d,
+@@ -88,7 +88,7 @@ T spatial_predictor(T a, T b, T c, T d, T e, T f, T g,
                      T h, T i, T j, T k, T l, T m, T n)
  {
      T spatial_pred = (d + k)/2;
@@ -325,7 +325,7 @@ Index: FFmpeg/libavfilter/metal/vf_yadif_videotoolbox.metal
  
      T score = abs(b - k) + abs(c - l) + abs(d - m);
      if (score < spatial_score) {
-@@ -128,7 +128,7 @@ T temporal_predictor(T A, T B, T C, T D,
+@@ -128,7 +128,7 @@ T temporal_predictor(T A, T B, T C, T D, T E, T F,
      T tdiff1 = (abs(A - F) + abs(B - G)) / 2;
      T tdiff2 = (abs(K - F) + abs(G - L)) / 2;
  
@@ -804,17 +804,7 @@ Index: FFmpeg/libavfilter/vf_yadif_videotoolbox.m
 ===================================================================
 --- FFmpeg.orig/libavfilter/vf_yadif_videotoolbox.m
 +++ FFmpeg/libavfilter/vf_yadif_videotoolbox.m
-@@ -95,9 +95,6 @@ static void call_kernel(AVFilterContext
- 
-     [buffer commit];
-     [buffer waitUntilCompleted];
--
--    ff_objc_release(&encoder);
--    ff_objc_release(&buffer);
- }
- 
- static void filter(AVFilterContext *ctx, AVFrame *dst,
-@@ -436,7 +433,8 @@ const FFFilter ff_vf_yadif_videotoolbox
+@@ -435,7 +435,8 @@ const FFFilter ff_vf_yadif_videotoolbox = {
      .p.name         = "yadif_videotoolbox",
      .p.description  = NULL_IF_CONFIG_SMALL("YADIF for VideoToolbox frames using Metal compute"),
      .p.priv_class   = &yadif_videotoolbox_class,
